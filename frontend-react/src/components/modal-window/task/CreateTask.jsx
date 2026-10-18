@@ -92,18 +92,6 @@ export default function CreateTask({ toggleOpen, topRightModal, setTopRightModal
                                 <label>Статус</label>
                                 <TaskStatus status={status} setStatus={setStatus} />
                             </div>
-                            <div className="field">
-                                <label>Доска</label>
-                                <select>
-                                    <option></option>
-                                </select>
-                            </div>
-                            <div className="field">
-                                <label>Проект</label>
-                                <select>
-                                    <option></option>
-                                </select>
-                            </div>
                         </div>
 
                         <div className="footer">

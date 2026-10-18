@@ -69,13 +69,13 @@ export default function LeftMenu({ listIsClicked = false }) {
 
                     <div className="menu-item">
                         {header('Мои проекты')}
-                        {projectsBlock('14rem', projects.myProjects)}
+                        {projectsBlock('14rem', projects?.myProjects)}
                         <CreateProject isOpen={basicModal} toggle={toggleOpen} />
                     </div>
 
                     <div className="menu-item">
                         {header('Участвую в проектах')}
-                        {projectsBlock('14rem', projects.otherProjects)}
+                        {projectsBlock('14rem', projects?.otherProjects)}
                     </div>
                 </div>
                 <div className="bottom"></div>

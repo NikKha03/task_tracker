@@ -27,6 +27,16 @@
 .header h2 {
     font-size: 1.25rem;
     margin: 0;
+    cursor: default;
+}
+
+.header .mode {
+    display: flex;
+    gap: 16px;
+}
+
+.header .mode .button {
+    cursor: pointer;
 }
 
 .task-panel .content {

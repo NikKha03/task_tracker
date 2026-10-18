@@ -35,14 +35,6 @@ export default function Column({ status, tasks = [] }) {
         );
     };
 
-    // switch (status) {
-    // 	case 'AWAITING_COMPLETION':
-    // 		return column({ backgroundColor: '#999999' }, 'Нужно сделать', '0.25rem');
-    // 	case 'IN_PROGRESS':
-    // 		return column({ backgroundColor: '#ff7324' }, 'В работе', '0.75rem');
-    // 	case 'COMPLETED':
-    // 		return column({ backgroundColor: '#71db7f' }, 'Готово', '0.75rem');
-    // }
     switch (status) {
         case 'AWAITING_COMPLETION':
             return column({ backgroundColor: 'var(--color-todo)' }, 'Нужно сделать', '0.25rem');

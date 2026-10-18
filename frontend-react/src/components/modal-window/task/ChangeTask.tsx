@@ -1,26 +1,53 @@
-import { useState, useContext, useEffect } from 'react';
+import { useState, useContext, useEffect, Dispatch, SetStateAction } from 'react';
 import { AppContext } from '../../../context/AppContext';
 import SelectFromMembers from '../../task/SelectFromMembers';
 import TaskStatus from '../../task/TaskStatus';
 import { Creator } from '../../task/Creator';
 import '../../../styles/TaskPanel.css';
-import { MDBBtn, MDBIcon, MDBModal, MDBTextArea } from 'mdb-react-ui-kit';
+import { MDBBtn, MDBIcon, MDBModal } from 'mdb-react-ui-kit';
 import api from '../../../api/ApiHandlers';
+import { AuthContext } from '../../../context/AuthContext';
+import { IUserProjects } from '@/schemes/IProject';
+import { useSearchParams } from 'react-router-dom';
 
-export default function ChangeTask({ task, topRightModal, setTopRightModal }) {
+export default function ChangeTask({
+    task,
+    topRightModal,
+    setTopRightModal,
+}: {
+    task: any;
+    topRightModal: boolean;
+    setTopRightModal: Dispatch<SetStateAction<boolean>>;
+}) {
+    let [searchParams] = useSearchParams();
     const { setTaskTrigger } = useContext(AppContext);
+    const { projects }: { projects: IUserProjects } = useContext(AuthContext);
     const [implementer, setImplementer] = useState(null);
     const [status, setStatus] = useState('AWAITING_COMPLETION');
+    const [project, setProject] = useState(searchParams.get('project') ? Number(searchParams.get('project')) : null);
+    const [board, setBoard] = useState(searchParams.get('tab') ? Number(searchParams.get('tab')) : null);
     const [urls, setUrls] = useState([]);
     const [tags, setTags] = useState([]);
 
-    const changeTask = (taskId, header, comment, deadline, taskStatus, implementer, makeUrlsObj, makeTagsObj) => {
+    const changeTask = (
+        taskId: number,
+        header: FormDataEntryValue,
+        comment: FormDataEntryValue,
+        deadline: FormDataEntryValue,
+        taskStatus: any,
+        implementer: any,
+        project: number,
+        board: number,
+        makeUrlsObj: any,
+        makeTagsObj: any,
+    ) => {
+        //TODO: надо вносить изменения в api для project и board
         api.changeTask(taskId, {
             header: header,
             comment: comment,
-            deadline: deadline.length < 10 ? null : deadline,
+            deadline: !deadline ? null : deadline + ' 00:00',
             taskStatus: taskStatus,
-            implementer: implementer === '' ? null : implementer,
+            implementer: !implementer ? null : implementer,
             urlsObj: makeUrlsObj,
             tags: makeTagsObj,
         }).then((isChanged) => {
@@ -31,7 +58,7 @@ export default function ChangeTask({ task, topRightModal, setTopRightModal }) {
         });
     };
 
-    const deleteTask = (taskId) => {
+    const deleteTask = (taskId: number) => {
         api.deleteTask(taskId).then((isDeleted) => {
             if (isDeleted) {
                 setTaskTrigger(true);
@@ -40,7 +67,19 @@ export default function ChangeTask({ task, topRightModal, setTopRightModal }) {
         });
     };
 
-    const handleSubmitSave = (event) => {
+    const getProjectTabs = (projectId: number) => {
+        return projects.myProjects.find((project) => project.projectId === projectId)?.tabs ?? [];
+    };
+
+    const handleProjectChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        setProject(Number(event.target.value));
+    };
+
+    const handleBoardChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
+        setBoard(Number(event.target.value));
+    };
+
+    const handleSubmitSave = (event: any) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
 
@@ -52,12 +91,12 @@ export default function ChangeTask({ task, topRightModal, setTopRightModal }) {
         tags.forEach((tag) => (startValueTag += `${startValueTag.length < 1 ? '' : ', '}"${tag}"`));
         const makeTagsObj = '{ "tags": [' + startValueTag + '] }';
 
-        changeTask(task.taskId, data.get('header'), data.get('comment'), data.get('deadline') + ' 00:00', status, implementer, makeUrlsObj, makeTagsObj);
+        changeTask(task.taskId, data.get('header'), data.get('comment'), data.get('deadline'), status, implementer, project, board, makeUrlsObj, makeTagsObj);
     };
 
     useEffect(() => {
-        if (task !== null) {
-            setImplementer(task.implementer !== null ? task.implementer : '');
+        if (task) {
+            setImplementer(task.implementer === null ? '' : task.implementer);
             setStatus(task.taskStatus);
 
             if (task.urlsObj !== null) {
@@ -79,14 +118,14 @@ export default function ChangeTask({ task, topRightModal, setTopRightModal }) {
     return (
         <>
             {task === null ? null : (
-                <MDBModal  staticBackdrop animationDirection="right" open={topRightModal} onClose={() => setTopRightModal(false)}>
+                <MDBModal staticBackdrop animationDirection="right" open={topRightModal} onClose={() => setTopRightModal(false)}>
                     <div className="task-panel">
                         <div className="header">
                             <h2>Редактировать задачу</h2>
                             <MDBBtn className="btn-close btn-close-white" color="none" onClick={() => setTopRightModal(false)}></MDBBtn>
                         </div>
 
-                        <form className='task-form' style={{ height: '100%', position: 'relative' }} onSubmit={handleSubmitSave}>
+                        <form className="task-form" style={{ height: '100%', position: 'relative' }} onSubmit={handleSubmitSave}>
                             <div className="content">
                                 <div className="field">
                                     <label>Заголовок</label>
@@ -103,7 +142,7 @@ export default function ChangeTask({ task, topRightModal, setTopRightModal }) {
                                         name="deadline"
                                         type="date"
                                         autoComplete="off"
-                                        defaultValue={task.deadline === null ? '' : task.deadline.substring(0, 10)}
+                                        defaultValue={task?.deadline ? task.deadline.substring(0, 10) : ''}
                                         className="selector"
                                         style={{ width: '100%', height: '2.25rem' }}
                                     />
@@ -113,19 +152,40 @@ export default function ChangeTask({ task, topRightModal, setTopRightModal }) {
                                     <SelectFromMembers member={implementer} setMember={setImplementer} />
                                 </div>
                                 <Creator username={task.creator} />
-
                                 <div className="field">
                                     <label>Статус</label>
                                     <TaskStatus status={status} setStatus={setStatus} />
                                 </div>
+                                <div className="field">
+                                    <label>Проект</label>
+                                    <select value={project} disabled={!project} onChange={handleProjectChange}>
+                                        <option value="" id="emptyOption" hidden disabled selected></option>
+                                        {projects.myProjects.map((project, i) => (
+                                            <option key={i} value={project.projectId}>
+                                                {project.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="field">
+                                    <label>Доска</label>
+                                    <select value={board} disabled={!board} onChange={handleBoardChange}>
+                                        <option value="" id="emptyOption" hidden disabled selected></option>
+                                        {getProjectTabs(project).map((tab, i) => (
+                                            <option key={i} value={tab.tabId}>
+                                                {tab.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
                             </div>
 
                             <div className="footer">
-                                <MDBBtn type="submitSave" color="success" style={{ width: 'calc(100% - 4.5rem)', boxShadow: 'none', borderRadius: '4px' }}>
+                                <MDBBtn type="submit" color="success" style={{ width: 'calc(100% - 4.5rem)', boxShadow: 'none', borderRadius: '4px' }}>
                                     Сохранить
                                 </MDBBtn>
                                 <MDBBtn
-                                    type="submitDelete"
+                                    type="button"
                                     style={{ width: '4rem', marginLeft: '0.5rem', boxShadow: 'none', borderRadius: '4px' }}
                                     color="danger"
                                     onClick={() => deleteTask(task.taskId)}

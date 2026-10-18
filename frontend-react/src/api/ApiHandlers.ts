@@ -21,12 +21,14 @@ import {
     kickedOutPath,
 } from './api-path';
 import { buildGetTasksPath } from './api-builder';
+import { IUserProjects } from '@/schemes/IProject';
+import { IUser } from '@/schemes/IUser';
 
 class ApiHandlers {
     constructor() {}
 
     // Функция для загрузки текущего пользователя
-    async getUser(): Promise<any> {
+    async getUser(): Promise<IUser> {
         try {
             const response = await axios.get(getUserPath, { withCredentials: true });
             if (!response.data) {
@@ -102,7 +104,7 @@ class ApiHandlers {
         }
     }
 
-    async getProjects(username: string): Promise<any> {
+    async getProjects(username: string): Promise<IUserProjects> {
         try {
             const response = await axios.get(getProjectsPath(username), { withCredentials: true });
             return response.data;
