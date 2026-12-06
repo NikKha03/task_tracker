@@ -6,7 +6,7 @@
 
 Чтобы полностью пересобрать проект в Docker Compose, сбросив кэш, обновив базовые образы и удалив старые данные, используйте следующую комбинацию команд:
 
-`bashdocker compose down --volumes --rmi all && docker compose build --no-cache && docker compose up -d`
+`docker compose down --volumes --rmi all && docker compose build --no-cache && docker compose up -d`
 
 ## Разбор команды по шагам
 

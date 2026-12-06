@@ -88,7 +88,7 @@ services:
       context: .
       dockerfile: ./packs/api_gateway/Dockerfile
       args:
-        JAR_FILE: ./packs/api_gateway/apiGateway.hotfix-v1.1.jar
+        JAR_FILE: ./packs/api_gateway/apiGateway.release-v1.0.jar
     container_name: api-gateway
     ports:
       - "${API_PORT}:8760"
@@ -125,7 +125,7 @@ services:
       context: .
       dockerfile: ./packs/task_service/Dockerfile
       args:
-        JAR_FILE: ./packs/task_service/taskTracker.hotfix-v1.1.jar
+        JAR_FILE: ./packs/task_service/taskService.dbc3a09.jar
     container_name: task-service
     ports: 
       - "${TASK_PORT}:8081"
@@ -163,7 +163,7 @@ services:
       context: .
       dockerfile: ./packs/user_service/Dockerfile
       args:
-        JAR_FILE: ./packs/user_service/authService.v1.jar
+        JAR_FILE: ./packs/user_service/authService.341d2e3.jar
     container_name: user-service
     ports: 
       - "${USER_PORT}:8082"
