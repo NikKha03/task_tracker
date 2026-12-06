@@ -5,19 +5,13 @@
 #### Версии
 
 - [v0](https://github.com/NikKha03/task_tracker/tree/old_develop)
-- [release/v1.0](https://github.com/NikKha03/task_tracker/tree/release/v1.0)
--   - hotfix/v1.1 (текущая)
+- release/v1.0 (текущая)
 
 #### Зависимости
 
-task_service - hotfix/v1.1
+task_service - release/v1.0
 
 user_service - release/v1.0
-
-## Изменения с предыдущей версией
-
-- Исправил баг со статусами задач в разделе "Список моих задач"
-- Добавил секретный ключ, чтобы ограничить доступ к микросервисам напрямую, без использования api_gateway
 
 ## Стек технологий
 
